@@ -20,7 +20,7 @@ rule_base:
   output_dir: ./output
 
 agent:
-  llm_model: claude-sonnet-4-6
+  llm_model: gpt-4o
   email_master_file: ./data/담당자_마스터.xlsx
   recipient_override: "thbae@hansol.com"
   mail_method: smtp

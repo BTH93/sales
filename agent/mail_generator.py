@@ -8,16 +8,16 @@ MAIL_SUBJECT_PREFIX = "[요청] 미회수채권 및 선수금 확인 요청"
 def generate_mail(
     manager_data: dict,
     api_key: str,
-    model: str = "claude-sonnet-4-6",
+    model: str = "gpt-4o",
     signature: str = "",
     base_date: date | None = None,
 ) -> dict:
-    import anthropic
+    from openai import OpenAI
 
     if base_date is None:
         base_date = date.today()
 
-    client = anthropic.Anthropic(api_key=api_key)
+    client = OpenAI(api_key=api_key)
 
     name = str(manager_data.get("담당자명", "담당자")).strip()
     ar_count  = int(manager_data.get("채권_건수",          0) or 0)
@@ -48,14 +48,16 @@ def generate_mail(
         "서명은 포함하지 마세요 (별도로 추가됩니다)."
     )
 
-    response = client.messages.create(
+    response = client.chat.completions.create(
         model=model,
         max_tokens=1024,
-        system=system_prompt,
-        messages=[{"role": "user", "content": "\n".join(data_lines)}],
+        messages=[
+            {"role": "system", "content": system_prompt},
+            {"role": "user",   "content": "\n".join(data_lines)},
+        ],
     )
 
-    body = response.content[0].text.strip()
+    body = response.choices[0].message.content.strip()
     if signature:
         body = body + "\n\n" + signature
 
@@ -69,17 +71,17 @@ CLEARING_SUBJECT_PREFIX = "[요청] 미정리 전표 정리 요청"
 def generate_clearing_mail(
     clearing_data: dict,
     api_key: str,
-    model: str = "claude-sonnet-4-6",
+    model: str = "gpt-4o",
     signature: str = "",
     base_date: date | None = None,
 ) -> dict:
     """미정리채권(AR+선수금=0) 거래선에 대한 전표정리 요청 메일 생성."""
-    import anthropic
+    from openai import OpenAI
 
     if base_date is None:
         base_date = date.today()
 
-    client = anthropic.Anthropic(api_key=api_key)
+    client = OpenAI(api_key=api_key)
 
     name     = str(clearing_data.get("담당자명", "담당자")).strip()
     base_str = base_date.strftime("%Y-%m-%d")
@@ -107,14 +109,16 @@ def generate_clearing_mail(
         "서명은 포함하지 마세요 (별도로 추가됩니다)."
     )
 
-    response = client.messages.create(
+    response = client.chat.completions.create(
         model=model,
         max_tokens=1024,
-        system=system_prompt,
-        messages=[{"role": "user", "content": "\n".join(data_lines)}],
+        messages=[
+            {"role": "system", "content": system_prompt},
+            {"role": "user",   "content": "\n".join(data_lines)},
+        ],
     )
 
-    body = response.content[0].text.strip()
+    body = response.choices[0].message.content.strip()
     if signature:
         body = body + "\n\n" + signature
 
