@@ -1,0 +1,39 @@
+rule_base:
+  ar_threshold_days: 120
+  advance_threshold_days: 60
+  highlight_days: 150
+  column_map:
+    KUNNR: 고객코드
+    NAME1: 고객명
+    ZUONR: 담당자명
+    FAEDT: 청구일
+    DMBTR: 청구금액
+    WRBTR: 미수잔액
+    AUGDT: 결제일
+    BLDAT: 전기일
+    BUDAT: 문서일자
+  date_column: 청구일
+  amount_column: 미수잔액
+  manager_column: 담당자명
+  customer_column: 고객명
+  recognition_column: 매출인식여부
+  output_dir: ./output
+
+agent:
+  llm_model: claude-sonnet-4-6
+  email_master_file: ./data/담당자_마스터.xlsx
+  recipient_override: "thbae@hansol.com"
+  mail_method: smtp
+  smtp:
+    host: smtp.gmail.com
+    port: 587
+    user: ""
+    password: ""
+  system_role: 한솔제지의 회계정보팀 담당자
+  mail_first_sentence: 안녕하세요. 회계정보팀 배태휘 책임입니다.
+  mail_subject_prefix: "[요청] 미회수채권 및 선수금 확인 요청"
+  signature_template: |
+    --
+    회계정보팀 | 한솔제지
+    Tel: 02-XXX-XXXX
+    Email: finance@hansol.com
