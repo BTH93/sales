@@ -614,10 +614,10 @@ elif "Part 2" in page:
     with st.expander("API / SMTP 설정", expanded=not st.session_state.get("agent_cfg_ok")):
         cfg_c1, cfg_c2 = st.columns(2)
         with cfg_c1:
-            st.markdown("**Anthropic API 키**")
+            st.markdown("**OpenAI API 키**")
             api_key = st.text_input("API Key", type="password",
                                     value=st.session_state.get("api_key", ""),
-                                    placeholder="sk-ant-…")
+                                    placeholder="sk-proj-…")
             st.caption("미입력 시 템플릿 본문으로 대체합니다.")
         with cfg_c2:
             st.markdown("**발송 방식**")
@@ -675,7 +675,7 @@ elif "Part 2" in page:
 
         email_map: dict = load_email_master(master_file) if master_file else {}
         ak               = st.session_state.get("api_key", "")
-        model            = agent_cfg.get("llm_model", "claude-sonnet-4-6")
+        model            = agent_cfg.get("llm_model", "gpt-4o")
         signature        = agent_cfg.get("signature_template", "--\n회계정보팀 | 한솔제지")
         override_email   = st.session_state.get("recipient_override", agent_cfg.get("recipient_override", "thbae@hansol.com"))
 
@@ -847,7 +847,7 @@ elif "Part 2" in page:
 
             email_map: dict = load_email_master(master_file) if master_file else {}
             ak               = st.session_state.get("api_key", "")
-            model            = agent_cfg.get("llm_model", "claude-sonnet-4-6")
+            model            = agent_cfg.get("llm_model", "gpt-4o")
             signature        = agent_cfg.get("signature_template", "--\n회계정보팀 | 한솔제지")
             override_email   = st.session_state.get("recipient_override", agent_cfg.get("recipient_override", "thbae@hansol.com"))
 
@@ -968,12 +968,11 @@ else:
 
     with st.expander("Agent / LLM 설정", expanded=False):
         ag = cfg.setdefault("agent", {})
+        _models = ["gpt-4o", "gpt-4o-mini", "gpt-4-turbo"]
         ag["llm_model"] = st.selectbox(
             "LLM 모델",
-            ["claude-sonnet-4-6", "claude-opus-4-7", "claude-haiku-4-5-20251001"],
-            index=["claude-sonnet-4-6","claude-opus-4-7","claude-haiku-4-5-20251001"].index(
-                ag.get("llm_model","claude-sonnet-4-6")
-            ),
+            _models,
+            index=_models.index(ag.get("llm_model", "gpt-4o")) if ag.get("llm_model", "gpt-4o") in _models else 0,
         )
         ag["signature_template"] = st.text_area(
             "메일 서명 템플릿",
